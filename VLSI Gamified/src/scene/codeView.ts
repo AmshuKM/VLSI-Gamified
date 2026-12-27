@@ -4,11 +4,13 @@ import { aim, type Rect, type View } from '../../../src/scene/camera';
 import { matModel } from '../../../src/scene/models';
 import { add, ball, brass, canvasTexture, copper, paint, rod, softBox, steel, strokes, through, tube } from '../../../src/scene/paint';
 import { shift, WHOLE, type Zoom } from '../../../src/scene/zoom';
-import type { Page } from '../code/page';
+import type { Beat } from '../code/verilog';
 import type { ChipId } from '../game/game';
 import { charcoal, cream, thingFor, type Thing } from './models';
 
-export interface CodeView extends View { show(page: Page): void; zoom(to: Zoom): void }
+/** As much as this has to know: which signals to show, and what they were on each beat of the run that's picked. */
+export interface OnChip { chip: { id: ChipId; shows: string[] }; runs: Beat[][]; at: number; word: string; sent: number }
+export interface CodeView extends View { show(page: OnChip): void; zoom(to: Zoom): void }
 const X = -0.75, Z = 0.3, PACE = 1.5; // the chip's middle, and beats in a second
 const signs = new Map<string, MeshStandardMaterial>();
 export const sign = (text: string, small = false) => {
@@ -24,13 +26,13 @@ export function createCodeView(calm: boolean): CodeView {
   fill.position.set(3, 4, 9); work.position.set(-3.4, 8.5, 5.5); work.castShadow = true; work.shadow.mapSize.set(1024, 1024); work.shadow.bias = -0.0006; work.shadow.normalBias = 0.02; glow.position.set(2.35, 1.1, 1);
   scene.add(sky, fill, work, work.target, glow);
 
-  let page: Page | null = null, thing: Thing | null = null, built: ChipId | null = null, sent = -1, clock = 0, power = 0, time = 0, changed = true, running = false, zoom = WHOLE;
+  let page: OnChip | null = null, thing: Thing | null = null, built: ChipId | null = null, sent = -1, clock = 0, power = 0, time = 0, changed = true, running = false, zoom = WHOLE;
   let boards: { name: string; board: Mesh }[] = [];
-  function draw(g: Page) {
+  function draw(g: OnChip) {
     drawn.traverse(o => { if (o instanceof Mesh) o.geometry.dispose(); });
     drawn.clear();
     boards = [];
-    const outs = new Set(['left', 'right', 'floor', 'north', 'east', 'next', 'full', 'open']), sides = [g.chip.shows.filter(n => !outs.has(n)), g.chip.shows.filter(n => outs.has(n))], deep = 1.5;
+    const outs = new Set(['left', 'right', 'floor', 'north', 'east', 'next', 'full', 'open', 'gum']), sides = [g.chip.shows.filter(n => !outs.has(n)), g.chip.shows.filter(n => outs.has(n))], deep = 1.5;
     add(drawn, softBox(1.5, 0.34, deep, 0.05), charcoal(), X, 0.24, Z); add(drawn, softBox(1.12, 0.03, 1.1, 0.02), paint('#3a4f70', { contrast: 0.04 }), X, 0.42, Z); add(drawn, new PlaneGeometry(0.9, 0.3), sign(g.chip.id === 'door' ? 'door' : g.chip.id, true), X, 0.44, Z + 0.2).rotation.x = -Math.PI / 2; add(drawn, ball(0.06, 14), lamp, X - 0.4, 0.44, Z - 0.38);
     for (const side of [-1, 1]) for (let i = 0; i < 6; i++) { const leg = add(drawn, softBox(0.22, 0.03, 0.09, 0.008), steel, X + side * 0.84, 0.13, Z - 0.6 + i * 0.24); leg.rotation.z = side * -0.5; }
     sides.forEach((names, s) => names.forEach((name, i) => {

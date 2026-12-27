@@ -3,6 +3,7 @@ import { fits, isDesign, type Chip, type ChipId, type District } from '../game/g
 import type { Save } from '../save/record';
 import { fitsTurn, type ClockJob } from '../clock/turn';
 import { fitsPage, type CodeJob } from '../code/page';
+import { fitsTrial, type TrialJob } from '../code/trial';
 import { fitsDock, type DockJob } from '../dock/dock';
 import { fitsPlan, type PowerJob } from '../power/plan';
 import { fitsJob, type Job } from '../wafer/job';
@@ -17,6 +18,7 @@ import { coats } from './coats';
 import { crier } from './crier';
 import { fare } from './fare';
 import { first } from './first';
+import { gum } from './gum';
 import { customs, quay, ship, shipbell, warehouse } from './harbour';
 import { inverter } from './inverter';
 import { lamp } from './lamp';
@@ -35,16 +37,17 @@ import { tram } from './tram';
 import { turnstile } from './turnstile';
 import { watch } from './watch';
 
-/** A chip is mended on one of six benches: some have a drawing, some a recipe, some a line of gates, some a clock, some are written in code, and some are whole chips on their way out. */
-export type AnyChip = Chip | Job | PowerJob | ClockJob | CodeJob | DockJob;
+/** A chip is mended on one of seven benches: some have a drawing, some a recipe, some a line of gates, some a clock, some are written in code, some are tests for other people's, and some are whole chips on their way out. */
+export type AnyChip = Chip | Job | PowerJob | ClockJob | CodeJob | TrialJob | DockJob;
 export const isJob = (c: AnyChip): c is Job => 'bench' in c && c.bench === 'wafer';
 export const isPower = (c: AnyChip): c is PowerJob => 'bench' in c && c.bench === 'power';
 export const isClock = (c: AnyChip): c is ClockJob => 'bench' in c && c.bench === 'clock';
 export const isCode = (c: AnyChip): c is CodeJob => 'bench' in c && c.bench === 'code';
 export const isDock = (c: AnyChip): c is DockJob => 'bench' in c && c.bench === 'dock';
-export const CHIPS: AnyChip[] = [lamp, sign, bakery, alarm, tram, board, tickets, fare, news, library, first, watch, roof, bargain, inverter, bell, crier, line, market, signal, coats, turnstile, tower, station, adder, ballots, lift, crossroads, post, door, warehouse, quay, shipbell, customs, ship];
+export const isTrial = (c: AnyChip): c is TrialJob => 'bench' in c && c.bench === 'trial';
+export const CHIPS: AnyChip[] = [lamp, sign, bakery, alarm, tram, board, tickets, fare, news, library, first, watch, roof, bargain, inverter, bell, crier, line, market, signal, coats, turnstile, tower, station, adder, ballots, lift, crossroads, post, gum, door, warehouse, quay, shipbell, customs, ship];
 /** Whether stored text could be this chip's drawing, or whatever it has instead. */
-export const fitsChip = (c: AnyChip, text: string) => (isJob(c) ? fitsJob(c, text) : isPower(c) ? fitsPlan(c, text) : isClock(c) ? fitsTurn(c, text) : isCode(c) ? fitsPage(c, text) : isDock(c) ? fitsDock(c, text) : fits(c, text));
+export const fitsChip = (c: AnyChip, text: string) => (isJob(c) ? fitsJob(c, text) : isPower(c) ? fitsPlan(c, text) : isClock(c) ? fitsTurn(c, text) : isCode(c) ? fitsPage(c, text) : isDock(c) ? fitsDock(c, text) : isTrial(c) ? fitsTrial(c, text) : fits(c, text));
 export const chipsIn = (district: District) => CHIPS.filter(c => c.district === district);
 export const chip = (id: ChipId): AnyChip => CHIPS.find(c => c.id === id)!;
 
@@ -109,7 +112,7 @@ export function startsIn(save: Save): District {
 }
 
 export interface CityCard { title: string; body: string; note?: string; buttons: { label: string; does: 'open' | 'visit' | 'go' | 'see' | 'open again' | 'put back'; to: ChipId | District }[] }
-const COUNTED = ['', '', 'Two', 'Three', 'Four'];
+const COUNTED = ['', '', 'Two', 'Three', 'Four', 'Five'];
 
 export function cityCard(save: Save, district: District, picked: ChipId | null, visiting: ReadonlySet<ChipId>): CityCard {
   const next = suggested(save, district), awake = chipsIn(district).filter(c => isAwake(save, c.id)).length, here = districtOf(district);
@@ -128,7 +131,7 @@ export function cityCard(save: Save, district: District, picked: ChipId | null, 
   if (isAwake(save, id)) {
     const settled: CityCard['buttons'] = save.chips[keptAs(id)] ? [{ label: "Open the apprentice's version", does: 'open again', to: id }] : [];
     return {
-      title: `The ${name} works`, body: isJob(it) ? "It's made by your recipe." : isPower(it) || isClock(it) ? "It's running just as you set it up." : isCode(it) ? "It's running your code." : "It's running your drawing.",
+      title: `The ${name} works`, body: isJob(it) ? "It's made by your recipe." : isPower(it) || isClock(it) ? "It's running just as you set it up." : isTrial(it) ? 'Your test found the ones that were broken.' : isCode(it) ? "It's running your code." : "It's running your drawing.",
       buttons: 'bench' in it ? [{ label: 'Open it again', does: 'open', to: id }, ...settled] : [{ label: visiting.has(id) ? it.visit.undoes : it.visit.does, does: 'visit', to: id }, { label: 'Open it again', does: 'open', to: id }, ...settled],
     };
   }

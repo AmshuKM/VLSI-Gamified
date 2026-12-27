@@ -9,6 +9,7 @@ import { masksIn } from '../chips/inverter';
 import { stepIn, type Playing } from '../game/story';
 import type { Turn } from '../clock/turn';
 import type { Page } from '../code/page';
+import type { Trial } from '../code/trial';
 import type { Dock } from '../dock/dock';
 import type { Plan } from '../power/plan';
 import { isWhole, type Run } from '../wafer/job';
@@ -79,7 +80,7 @@ export function createPanel({ send, leave, does, startOver, setSound, zoom }: Ca
     if (hadFocus) ((same && (choices.children[was] as HTMLElement | undefined)) || title).focus({ preventScroll: true });
   }
   /** Shows what belongs in the city or on the mat, and hides the rest, from the keyboard too. */
-  function showPlace(where: 'room' | 'mat' | 'wafer' | 'power' | 'clock' | 'code' | 'dock') {
+  function showPlace(where: 'room' | 'mat' | 'wafer' | 'power' | 'clock' | 'code' | 'dock' | 'trial') {
     document.body.classList.toggle('at-mat', where !== 'room');
     for (const el of document.querySelectorAll<HTMLElement>('[data-in]')) el.hidden = !el.dataset.in!.split(' ').includes(where);
   }
@@ -155,6 +156,7 @@ export function createPanel({ send, leave, does, startOver, setSound, zoom }: Ca
       put($('masks'), String(masks));
       put($('masks').previousElementSibling as HTMLElement, masks === 1 ? 'mask' : 'masks');
     },
+    showTrial(g: Trial, says: string) { showPlace('trial'); showJob(g, g.chip.id, says, g.at); },
     showDock(g: Dock, says: string) { showPlace('dock'); showJob(g, g.chip.id, says, -1); },
     showPage(g: Page, says: string) { showPlace('code'); showJob(g, g.chip.id, says, g.at); },
     showTurn(g: Turn, says: string) {

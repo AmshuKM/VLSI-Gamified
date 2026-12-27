@@ -14,7 +14,7 @@ A model city is worked by chips that were drawn wrong. You open one, find out wh
 | Town Hall | Code, with tests | Verilog |
 | Harbour | A whole chip | Floorplan, power, sign-off, testing |
 
-Each district has four faulty chips to mend and one of your own to design.
+Each district has at least four things to put right, and one of your own to design.
 
 ## Play it
 

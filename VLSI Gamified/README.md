@@ -9,7 +9,7 @@ The course has seven districts, from a single switch to sending a finished chip 
 - **The Foundry:** a first wafer, a watchmaker's switch, a rooftop wire and a bargain bin, then a whole inverter to make from bare silicon. You change a recipe of steps, and see what each one does to a slice through the wafer.
 - **The Power House:** a tram bell, a town crier, a cross-town line and a night market, then a tram signal of your own. From here on a wire takes time to fill, and every change costs energy. You size the gates, and watch a change go along the line.
 - **The Clock Tower:** a cloakroom, a turnstile, a tower clock and a station clock, then an adding machine to speed up. Here a chip remembers, and everything has to keep to a beat. A chart shows what happens when.
-- **The Town Hall:** a ballot counter, a lift, a crossroads and a post office, then a door to write from scratch. These chips are written in Verilog. You change the code, and every test runs again as you type.
+- **The Town Hall:** a ballot counter, a lift, a crossroads, a post office and a gum machine, then a door to write from scratch. These chips are written in Verilog. You change the code, and every test runs again as you type. For the gum machine it's the other way round: you write the test, and it has to catch five broken machines.
 - **The Harbour:** a warehouse, a quay light, a ship's bell and a customs shed, then the ship itself. Here it's a whole chip, checked one last time: where its blocks go, its power, its timing hot and cold, and the tests that catch the broken ones.
 
 Buttons at the top go from one district to another, and nothing is locked.
@@ -33,7 +33,7 @@ npm run build    # make the finished files in VLSI Gamified/dist/
 - `src/wafer` is the Foundry's. `wafer.ts` runs a recipe on a slice of a wafer and finds the switches and wires in what comes out, `pack.ts` scatters dust on a whole one, and `job.ts` is to a recipe what `src/game` is to a drawing.
 - `src/power` is the Power House's. `line.ts` works out how long a change takes along a line of gates and what it costs, `market.ts` adds up a night at the market, and `plan.ts` holds a job that's being worked on.
 - `src/clock` is the Clock Tower's. `sims.ts` holds four small simulators: a bit that fades, a row of doors, a line of work between flip-flops, and a signal from another clock. `turn.ts` holds a job that's being worked on.
-- `src/code` is the Town Hall's. `verilog.ts` reads and runs a small part of Verilog, and `page.ts` holds a job that's being worked on.
+- `src/code` is the Town Hall's. `verilog.ts` reads and runs a small part of Verilog, and `page.ts` holds a job that's being worked on. `trial.ts` is for the job where the learner writes the test.
 - `src/dock` is the Harbour's. `sims.ts` holds four small simulators, one for each check, and `dock.ts` holds a job that's being worked on.
 - `src/chips` describes each chip as data: its drawing, its pads, what it ought to do, and its story. `city.ts` lists them, and says what the card in the city shows. `again.ts` has the ones that come back.
 - `src/game` holds a chip that's being drawn on. `story.ts` in it moves every story on, whichever bench it's at. `src/save` keeps progress in the browser.
@@ -54,7 +54,7 @@ A job at the Power House has a line, such as `g1 g4 w w g8 v3`: a gate of size 1
 
 A job at the Clock Tower has pieces and a beat, such as `f g2 g4 f g4 g2 f p8`: flip-flops, pieces of work with the ticks they take, and 8 ticks from one beat to the next. `src/chips/tower.ts` shows how.
 
-A job at the Town Hall has some Verilog and a list of tests. They're all in `src/chips/town.ts`. A test says what goes in, and checks what comes out, so any code that passes counts.
+A job at the Town Hall has some Verilog and a list of tests. They're all in `src/chips/town.ts`. A test says what goes in, and checks what comes out, so any code that passes counts. `src/chips/gum.ts` is the one where the learner writes the test, for one good machine and five broken ones.
 
 A job at the Harbour has one or more checks, such as `o042351` for the order of the blocks, `s1010010000` for the straps, `t13,1` for the beat and the delay, and `p10000001` for the tests. `src/chips/harbour.ts` has them all, and the ship is the four together.
 
@@ -70,5 +70,6 @@ In a drawing, `g`, `y`, `r` and `b` are the four colours. A capital has blue on 
 - [Clock Tower design](docs/superpowers/specs/2026-12-27-clock-tower-design.md)
 - [Town Hall design](docs/superpowers/specs/2026-12-27-town-hall-design.md)
 - [Harbour design](docs/superpowers/specs/2026-12-27-harbour-design.md)
+- [Writing a test design](docs/superpowers/specs/2026-12-27-writing-a-test-design.md)
 - [Returning faults design](docs/superpowers/specs/2026-12-27-returning-faults-design.md)
 - [Lantern Street build plan](docs/superpowers/plans/2026-12-27-lantern-street.md)

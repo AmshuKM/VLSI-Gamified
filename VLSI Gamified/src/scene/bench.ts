@@ -2,9 +2,8 @@
 import type { View } from '../../../src/scene/camera';
 import { WHOLE } from '../../../src/scene/zoom';
 import type { Turn } from '../clock/turn';
-import type { Page } from '../code/page';
 import type { Plan } from '../power/plan';
-import { createCodeView, type CodeView } from './codeView';
+import { createCodeView, type CodeView, type OnChip } from './codeView';
 import type { Dock } from '../dock/dock';
 import { createDockView, type DockView } from './dockView';
 import { createClockView, type ClockView } from './clockView';
@@ -19,7 +18,7 @@ export interface BenchView extends TileView {
   columnAt(x: number, y: number): number | null;
   showPlan(plan: Plan): void;
   showTurn(turn: Turn): void;
-  showPage(page: Page): void;
+  showPage(page: OnChip): void;
   showDock(dock: Dock): void;
   /** The gate, corner, stall, piece or block that's here, or null. */
   placeAt(x: number, y: number): number | null;

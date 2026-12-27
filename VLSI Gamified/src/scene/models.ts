@@ -442,7 +442,16 @@ function steamer(): Thing {
   return { group, moves: true, glows: true, show(p, time) { flag.position.y = 0.5 + p * 0.54; hot.emissiveIntensity = p * 1.9; hull.rotation.z = p * Math.sin(time * 1.1) * 0.03; hull.position.y = p * Math.sin(time * 1.5) * 0.015; } };
 }
 
-const MADE: Record<ChipId, () => Thing> = { lamp: streetLamp, sign: shopSign, bakery: bakeryWindow, alarm: alarmBell, tram: tramLamp, board: noticeBoard, tickets: ticketMachine, fare: fareGate, news: newsStand, library: libraryCabinet, first: waferOnStand, watch: shopClock, roof: roofLights, bargain: bargainBin, inverter: furnace, bell: tramBell, crier: townCrier, line: linePole, market: teaStall, signal: tramSignal, coats: coatStand, turnstile: turnstilePost, tower: clockTower, station: stationClock, adder: addingMachine, ballots: ballotBoxes, lift: liftShaft, crossroads: roadLights, post: parcelShelves, door: hallDoor, warehouse: crates, quay: quayLight, shipbell: shipsBell, customs: customsGate, ship: steamer };
+/** A gum machine: a globe full of colours, and one in the tray when it's honest. */
+function gumMachine(): Thing {
+  const group = new Group(), knob = new Group(), out = add(group, ball(0.05, 12), paint('#e8a92f', { contrast: 0.03 }), 0, 0.13, 0.27), clear = new MeshStandardMaterial({ color: '#cfe6e2', transparent: true, opacity: 0.28, roughness: 0.1 });
+  add(group, turned([[0, 0], [0.26, 0], [0.24, 0.07], [0.12, 0.12], [0.12, 0.2], [0.24, 0.26], [0.22, 0.56], [0.17, 0.6], [0, 0.6]], 32), enamel()); add(group, ball(0.27, 28), clear, 0, 0.82, 0); add(group, turned([[0, 0], [0.13, 0], [0.11, 0.07], [0.03, 0.09], [0.03, 0.13], [0, 0.14]], 24), enamel(), 0, 1.05, 0);
+  ['#d63f2b', '#1f6d6a', '#f0dcb4', '#e8a92f', '#5c86b8'].forEach((colour, c) => { const m = paint(colour, { contrast: 0.03 }); for (let i = 0; i < 5; i++) { const n = c + i * 5, r = 0.05 + (n % 4) * 0.045; add(group, ball(0.052, 10), m, Math.sin(n * 2.4) * r, 0.66 + Math.floor(n / 9) * 0.085, Math.cos(n * 2.4) * r); } });
+  knob.position.set(0, 0.42, 0.235); group.add(knob); add(knob, softBox(0.2, 0.05, 0.03, 0.01), brass, 0, 0, 0.02); add(knob, ball(0.035, 10), brass, 0, 0, 0.02); add(group, softBox(0.17, 0.02, 0.13, 0.008), brass, 0, 0.08, 0.27);
+  return { group, show(p) { knob.rotation.z = p * Math.PI; out.visible = p > 0.5; } };
+}
+
+const MADE: Record<ChipId, () => Thing> = { lamp: streetLamp, sign: shopSign, bakery: bakeryWindow, alarm: alarmBell, tram: tramLamp, board: noticeBoard, tickets: ticketMachine, fare: fareGate, news: newsStand, library: libraryCabinet, first: waferOnStand, watch: shopClock, roof: roofLights, bargain: bargainBin, inverter: furnace, bell: tramBell, crier: townCrier, line: linePole, market: teaStall, signal: tramSignal, coats: coatStand, turnstile: turnstilePost, tower: clockTower, station: stationClock, adder: addingMachine, ballots: ballotBoxes, lift: liftShaft, crossroads: roadLights, post: parcelShelves, gum: gumMachine, door: hallDoor, warehouse: crates, quay: quayLight, shipbell: shipsBell, customs: customsGate, ship: steamer };
 export const thingFor = (id: ChipId): Thing => MADE[id]();
 
 /** A switch for one of a chip's inputs, thrown to the right when it says 1. */

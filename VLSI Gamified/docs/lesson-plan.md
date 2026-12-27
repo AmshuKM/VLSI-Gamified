@@ -6,7 +6,7 @@ Status: written 27 December 2026. The owner asked for the plan first and the bui
 
 **Where they end up.** They can say how a chip works from a single switch to a finished design, find out why one is misbehaving, and take a small design of their own through every check to something that could really be made.
 
-**Shape.** 7 districts, 28 broken chips, and 7 commissions. A commission is a design brief with no single right answer.
+**Shape.** 7 districts, 28 broken chips, one broken test, and 7 commissions. A commission is a design brief with no single right answer.
 
 **The place.** A model city where everything has gone quiet. Seen from above, a chip looks like a city: strips for streets, blocks for buildings, power stations at the edge. So each lesson is about a building whose chip was drawn wrong. Mend it, and that part of the city lights up.
 
@@ -20,7 +20,7 @@ Status: written 27 December 2026. The owner asked for the plan first and the bui
 
 Every reading comes from a simulator, never from a script. Nothing is locked, "Stuck?" never counts, and there are no streaks.
 
-## The six benches
+## The seven benches
 
 A chip is made of different things at different heights, so the learner's tools change as they climb.
 
@@ -31,6 +31,7 @@ A chip is made of different things at different heights, so the learner's tools 
 | **Line** | Gates in a row, joined by wires with a length | How big they are, how many, and the voltage | District 4 |
 | **Clock** | Pieces in a row, keeping to a beat, with a chart of what happens when | The pieces, where the flip-flops go, and the beat | District 5 |
 | **Verilog** | A block with inputs, outputs and a clock | The code | District 6 |
+| **Test** | Six machines, five of them broken | What goes in on each beat, and what should come out | 6.5 |
 | **Whole chip** | Blocks, power, timing or tests, one at a time | Where the blocks go, wide straps, the beat and the delay, and which tests to run | District 7 |
 
 The four colours aren't decoration. They're the usual ones in textbook drawings of chips, so what's learned here can be read elsewhere.
@@ -186,6 +187,7 @@ The four colours aren't decoration. They're the usual ones in textbook drawings 
 | 6.2 | Lift | Remembers a floor it should have forgotten | Logic without memory, latches made by accident | 5.1, 6.1 |
 | 6.3 | Crossroads | Both ways go green after a power cut | State machines, reset, states that shouldn't happen | 6.1, 6.2 |
 | 6.4 | Post office | Loses a parcel on busy days | Queues, ready and valid, tests that check themselves | 6.3 |
+| 6.5 | Gum machine | Broken ones pass the inspection | Writing a test, corner cases | 6.4 |
 
 **Commission:** a door controller written from an empty page, to pass five tests.
 
@@ -195,7 +197,9 @@ The four colours aren't decoration. They're the usual ones in textbook drawings 
 
 **6.3 Crossroads.** *Afterwards they can* draw a state machine and write it. *Fault:* no reset, and nothing for the states that aren't used. *What if* there's a reset but no default? A power cut does no harm, and a knock in the middle of the day does. *Real names:* FSM, Moore and Mealy, reset, one-hot, illegal state recovery.
 
-**6.4 Post office.** *Afterwards they can* write a test that fails when the design is wrong. *Fault:* the queue says it's full one parcel too late. *What if* it says so one parcel too early? Nothing is lost, and a shelf is wasted. *Real names:* FIFO, handshake, back-pressure, testbench, assertion, coverage, formal checking.
+**6.4 Post office.** *Afterwards they can* say which day a design has never been tried on. *Fault:* the queue says it's full one parcel too late. *What if* it says so one parcel too early? Nothing is lost, and a shelf is wasted. *Real names:* FIFO, handshake, back-pressure, testbench, assertion, coverage, formal checking.
+
+**6.5 Gum machine.** *Afterwards they can* write a test that fails when the design is wrong. *Fault:* it's the test, which only ever tries one patient customer. *What if* the right answers are copied from a machine? Then its faults are the right answers, and the good machine fails. *Real names:* stimulus, expected result, corner case, mutation testing.
 
 ---
 
@@ -288,7 +292,7 @@ No teacher or working chip designer has reviewed this plan yet, and no beginner 
 
 **The Clock Tower is built** as well, with its four jobs and its commission ([design](superpowers/specs/2026-12-27-clock-tower-design.md)). Its bench has a chart of what happens when, as engineers use. Skew and hold time are named there, but mending them waits for district 7's clock trees.
 
-**The Town Hall is built** too, with its four jobs and its commission ([design](superpowers/specs/2026-12-27-town-hall-design.md)). It has an editor, and a small Verilog written for this game. Learners read tests there and don't yet write their own.
+**The Town Hall is built** too, with its four jobs and its commission ([design](superpowers/specs/2026-12-27-town-hall-design.md)). It has an editor, and a small Verilog written for this game. A fifth job was added later, where learners write a test of their own ([design](superpowers/specs/2026-12-27-writing-a-test-design.md)).
 
 **The Harbour is built** too, with its four jobs and the last commission ([design](superpowers/specs/2026-12-27-harbour-design.md)). It has a bench of its own, and not the drawing bench or the netlist that this plan first had in mind. Clock trees to build and scan chains to load are only named, and useful skew is left out.
 

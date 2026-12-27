@@ -202,3 +202,17 @@ body:not(.at-mat) #figure { display: none; }
 
 /* one that the apprentice has been at */
 #things .again::before { content: '!'; display: inline-block; width: 1.3em; margin: 0 6px 0 -5px; border-radius: 50%; background: #a92a18; color: #fff; font-weight: 700; text-align: center; }
+
+/* writing a test: the machines, and a grid of what goes in and what should come out */
+#trial { display: grid; gap: 8px; justify-items: center; width: 100%; max-width: 800px; }
+#machines { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; } #machines .exam { min-height: 74px; height: 100%; }
+#grid { display: grid; gap: 4px; padding: 9px 12px; border: 2px solid var(--ink); border-radius: 9px 12px 10px 13px; background: #fffdf5; }
+#grid .line { display: grid; grid-template-columns: 52px repeat(12, 38px); gap: 4px; align-items: center; font-size: 14px; line-height: 1; } #grid i { font-style: normal; text-align: center; }
+.square { height: 32px; padding: 0; border: 2px solid var(--ink); border-radius: 7px; background: #fff; font: 700 15px/1 'Atkinson Hyperlegible', sans-serif; color: #17302f8c; cursor: pointer; }
+.square[aria-pressed='true'] { background: #ffd978; color: var(--ink); } .line:nth-child(4) .square[aria-pressed='true'] { background: var(--teal); color: #fff; }
+.did { padding: 5px 0; border-radius: 6px; } .did.on { background: #cfe6e2; font-weight: 700; } .did.bad { outline: 2px solid #a92a18; background: #ffd9cf; }
+#ruling { margin: 0; padding: 7px 12px; border-radius: 9px; background: #d9ecd9; font-size: 14.5px; line-height: 1.35; } #ruling.bad { background: #ffd9cf; }
+#trial-knobs { display: flex; gap: 6px; } #trial-knobs .go { border-color: var(--teal); background: var(--teal); color: #fff; font-weight: 700; }
+@media (max-width: 820px), (max-height: 500px) { #trial { gap: 5px; padding: 0 8px; } #machines .exam { min-height: 40px; font-size: 12.5px; padding: 3px 2px; } #machines small { display: none; } #grid { width: 100%; padding: 6px 3px; gap: 2px; } #grid .line { grid-template-columns: 35px repeat(12, minmax(0, 1fr)); gap: 2px; font-size: 12.5px; } .square { height: 28px; border-width: 1.5px; font-size: 13px; } .did { padding: 3px 0; } #ruling { font-size: 13px; padding: 4px 9px; } }
+@media (max-height: 500px) { .square { height: 24px; } #trial-knobs { display: none; } }
+@media (forced-colors: active) { .square[aria-pressed='true'] { outline: 3px solid; } }

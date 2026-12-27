@@ -5,7 +5,7 @@ import { pinched, WHOLE } from '../../../src/scene/zoom';
 import type { Store } from '../../../src/save/store';
 import { circuitOf, settle, valueOf } from '../chip/circuit';
 import type { Spot } from '../chip/drawing';
-import { chip, chipsIn, cityCard, isAwake, isClock, isCode, isDock, isJob, isPower, startsIn, suggested, waiting, type AnyChip, type CityCard } from '../chips/city';
+import { chip, chipsIn, cityCard, isAwake, isClock, isCode, isDock, isTrial, isJob, isPower, startsIn, suggested, waiting, type AnyChip, type CityCard } from '../chips/city';
 import { describe, isMended, outputOf, play, resume, start, sizeFor, type Action, type ChipId, type District, type Game, type GameEvent } from '../game/game';
 import { emptySave, merge, pack, type Save } from '../save/record';
 import type { CityView } from '../scene/cityView';
@@ -18,7 +18,9 @@ import { keptAs, RETURNS, returned, untouched } from '../chips/again';
 import { playPage, resumePage, startPage, type Page, type PageAction } from '../code/page';
 import { playDock, resumeDock, startDock, type Dock, type DockAction } from '../dock/dock';
 import { createPage } from './page';
+import { playTrial, resumeTrial, startTrial, type Trial, type TrialAction } from '../code/trial';
 import { createPier } from './pier';
+import { createTrial } from './trial';
 import { createPanel } from './panel';
 import { createPlan } from './plan';
 import { createRecipe } from './recipe';
@@ -46,13 +48,14 @@ export interface App {
 
 const WONT_SAVE = "This browser won't save your progress, so it will be gone when you close the page.";
 const STARTED_OVER = 'The city was started over in another tab, so this is back to how you first found it.';
-const DAWN = [0, 0.08, 0.16, 0.24, 0.32, 1]; // how light it is, for each chip that's awake: halfway there is a muddy colour
+const DAWN = [0, 0.08, 0.16, 0.24, 0.32, 0.38]; // how light it is, for each chip that's awake until they all are: halfway there is a muddy colour
 
-type Open = Game | Run | Plan | Turn | Page | Dock;
-const isRun = (g: Open): g is Run => 'cards' in g, isPlan = (g: Open): g is Plan => 'places' in g, isTurn = (g: Open): g is Turn => 'pieces' in g, isPage = (g: Open): g is Page => 'runs' in g, isShore = (g: Open): g is Dock => 'fails' in g;
+type Open = Game | Run | Plan | Turn | Page | Dock | Trial;
+const isRun = (g: Open): g is Run => 'cards' in g, isPlan = (g: Open): g is Plan => 'places' in g, isTurn = (g: Open): g is Turn => 'pieces' in g, isTest = (g: Open): g is Trial => 'catches' in g, isPage = (g: Open): g is Page => 'faults' in g, isShore = (g: Open): g is Dock => 'fails' in g;
 /** Whether it's a chip on a tile, which can be drawn on. */
-const isGame = (g: Open): g is Game => !isRun(g) && !isPlan(g) && !isTurn(g) && !isPage(g) && !isShore(g);
+const isGame = (g: Open): g is Game => !isRun(g) && !isPlan(g) && !isTurn(g) && !isPage(g) && !isShore(g) && !isTest(g);
 function begin(c: AnyChip, was?: { drawing: string; did: string[]; step: string }): Open {
+  if (isTrial(c)) return was ? resumeTrial(c, was) : startTrial(c);
   if (isDock(c)) return was ? resumeDock(c, was) : startDock(c);
   if (isCode(c)) return was ? resumePage(c, was) : startPage(c);
   if (isClock(c)) return was ? resumeTurn(c, was) : startTurn(c);
@@ -102,9 +105,9 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
     if (latest !== 'newer') save = merge(latest, save);
   }
 
-  function send(action: Action | RunAction | PlanAction | TurnAction | PageAction | DockAction) {
+  function send(action: Action | RunAction | PlanAction | TurnAction | PageAction | DockAction | TrialAction) {
     if (!open) return;
-    const was = open, game = open = isRun(open) ? playRun(open, action as RunAction) : isPlan(open) ? playPlan(open, action as PlanAction) : isTurn(open) ? playTurn(open, action as TurnAction) : isPage(open) ? playPage(open, action as PageAction) : isShore(open) ? playDock(open, action as DockAction) : play(open, action as Action), { id } = game.chip;
+    const was = open, game = open = isRun(open) ? playRun(open, action as RunAction) : isPlan(open) ? playPlan(open, action as PlanAction) : isTurn(open) ? playTurn(open, action as TurnAction) : isPage(open) ? playPage(open, action as PageAction) : isShore(open) ? playDock(open, action as DockAction) : isTest(open) ? playTrial(open, action as TrialAction) : play(open, action as Action), { id } = game.chip;
     said = null;
     if (game.drawing !== was.drawing || game.stepId !== was.stepId || game.did.size !== was.did.size) {
       warning = '';
@@ -212,13 +215,13 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
   function worked(id: ChipId): number | undefined {
     const mended = save.chips[id]?.mended, it = chip(id), again = waiting(save) === id;
     if (mended === undefined) return undefined;
-    if (isJob(it) || isPower(it) || isClock(it) || isCode(it) || isDock(it)) return again ? 0 : 1;
+    if (isJob(it) || isPower(it) || isClock(it) || isCode(it) || isDock(it) || isTrial(it)) return again ? 0 : 1;
     const { pads, usually, visit } = it;
     const circuit = circuitOf(again ? RETURNS.find(r => r.id === id)!.drawing : mended, pads), before = settle(circuit, usually);
     return brightness(outputOf({ circuit, now: visiting.has(id) ? settle(circuit, visit.inputs, before) : before })); // a wire that nothing pulls keeps what it had
   }
 
-  const panel = createPanel({ send, leave, does, startOver, setSound, zoom(times) { const free = panel.free(); setZoom(times ? pinched(zoom, free, middle(free), middle(free), times) : WHOLE); } }), tray = createTray(send), recipe = createRecipe(send), plan = createPlan(send), turn = createTurn(send), page = createPage(send), pier = createPier(send), told = document.getElementById('told')!;
+  const panel = createPanel({ send, leave, does, startOver, setSound, zoom(times) { const free = panel.free(); setZoom(times ? pinched(zoom, free, middle(free), middle(free), times) : WHOLE); } }), tray = createTray(send), recipe = createRecipe(send), plan = createPlan(send), turn = createTurn(send), page = createPage(send), pier = createPier(send), trial = createTrial(send), told = document.getElementById('told')!;
   const tags = createTags(stage, index => send({ type: 'input', index }), {
     draw: (spots, begins) => send({ type: 'draw', spots, start: begins }),
     at(spot) {
@@ -251,6 +254,10 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
       stage.mat.showDock(open);
       panel.showDock(open, says);
       pier.show(open);
+    } else if (open && isTest(open)) {
+      stage.mat.showPage(open);
+      panel.showTrial(open, says);
+      trial.show(open);
     } else if (open) {
       stage.mat.show(open, cursor);
       tray.show(open);
@@ -260,7 +267,7 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
     stage.room.show({ district, next, awake, power: Object.fromEntries(awake.map(id => [id, worked(id)!])) });
     things.show(save, district, next, picked);
     panel.showSound(sound.on);
-    document.documentElement.style.setProperty('--warmth', String(open ? +isMended(open) : DAWN[awake.length]));
+    document.documentElement.style.setProperty('--warmth', String(open ? +isMended(open) : next ? DAWN[awake.length] : 1));
   }
   show();
 
