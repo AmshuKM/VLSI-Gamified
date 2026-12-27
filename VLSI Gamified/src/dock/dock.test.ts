@@ -3,7 +3,8 @@ import { CHIPS, isDock } from '../chips/city';
 import { customs, quay, ship, shipbell, warehouse } from '../chips/harbour';
 import { say } from '../game/story';
 import { dockStep, fitsDock, playDock, resumeDock, startDock, type Dock, type DockAction } from './dock';
-import { clockIt, light, missed } from './sims';
+import { phone } from '../chips/phone';
+import { beside, clockIt, light, missed } from './sims';
 
 const go = (g: Dock, ...a: DockAction[]) => a.reduce(playDock, g), id = (g: Dock) => dockStep(g).id, send: DockAction = { type: 'send' };
 const choose = (g: Dock, label: string) => { const index = dockStep(g).choices?.findIndex(c => c.label === label) ?? -1; if (index < 0) throw new Error(`no "${label}" on ${id(g)}`); return playDock(g, { type: 'choose', index }); };
@@ -22,6 +23,14 @@ test('all four, from the first card to the last, just as their hints say', () =>
   run(startDock(quay), 'The same everywhere', 'Near the gate, where it comes in', g => go(g, ...straps(0, 5, 2)), 'What if I had put them where it was dark?', 'All it needs', draw);
   run(startDock(shipbell), 'Both', 'Only the long one', g => go(g, slower, slower, slower, more), 'What if I had only slowed it down?', "It's too late", draw);
   run(startDock(customs), 'Only when every input is 1', 'When the answer comes out different', g => go(g, ...tests(3, 5)), 'What if I leave one out?', 'Every broken chip', g => go(g, ...tests(5)));
+});
+test('the telephone, from the first card to the last, and only one kind of order will do', () => {
+  const to = (g: Dock, all: number[]) => all.reduce((g, w, i) => { const at = g.tracks!.indexOf(w); return at === i ? g : go(g, { type: 'pick', at: i }, { type: 'pick', at }); }, g);
+  let g = go(startDock(phone), send); expect(g.rows.map(r => r.is)).toEqual(['60%', '60%', '15']); expect(id(g)).toBe('blame'); g = choose(choose(g, 'A slower clock'), 'A different neighbour'); g = to(g, [0, 1, 6, 2, 3, 7, 4, 5]); expect(g.word).toBe('works'); expect(id(g)).toBe('works');
+  g = choose(choose(g, 'What if ground and empty change places?'), 'No, the bank hears a click again'); expect(id(g)).toBe('try'); g = choose(g, 'Draw it for me'); expect(g.rows.map(r => r.right)).toEqual([true, false, true]); expect(id(g)).toBe('answer'); expect(id(choose(g, 'Finish'))).toBe('end');
+  const orders = (left: number[]): number[][] => (left.length ? left.flatMap(x => orders(left.filter(y => y !== x)).map(o => [x, ...o])) : [[]]), kind = (w: number) => (w < 2 ? 'q' : w < 4 ? 'u' : w < 6 ? 'd' : w === 6 ? 'g' : '.');
+  const good = orders([0, 1, 2, 3, 4, 5, 6, 7]).filter(o => beside(o).every((b, i) => (o[i]! < 2 ? b.hears <= 0.08 : b.ticks <= 10))); expect(new Set(good.map(o => o.map(kind).join('')))).toEqual(new Set(['qqguu.dd', 'qqgdd.uu', 'uu.ddgqq', 'dd.uugqq']));
+  expect(beside([2, 3, 7, 0, 6, 1, 4, 5])[0]!.ticks).toBe(7); expect(fitsDock(phone, 'w01234566')).toBe(false); expect(fitsDock(phone, 'o012345')).toBe(false);
 });
 test('the ship sails when all four checks pass, and not before', () => {
   let g = startDock(ship); expect(id(g)).toBe('blank'); expect(g.fails).toHaveLength(4); expect(go(g, { type: 'show', check: 'time' }).show).toBe('time'); expect(go(startDock(quay), { type: 'show', check: 'time' }).show).toBe('straps'); g = swap(g, [2, 0, 1, 5, 3, 4]); expect(say(dockStep(g).body, g)).toContain('1 of the four checks passes'); g = go(g, ...straps(0, 2, 5), slower, slower, slower, slower, more, more); expect(g.fails).toEqual(['tests']);

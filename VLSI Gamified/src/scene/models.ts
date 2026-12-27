@@ -451,7 +451,16 @@ function gumMachine(): Thing {
   return { group, show(p) { knob.rotation.z = p * Math.PI; out.visible = p > 0.5; } };
 }
 
-const MADE: Record<ChipId, () => Thing> = { lamp: streetLamp, sign: shopSign, bakery: bakeryWindow, alarm: alarmBell, tram: tramLamp, board: noticeBoard, tickets: ticketMachine, fare: fareGate, news: newsStand, library: libraryCabinet, first: waferOnStand, watch: shopClock, roof: roofLights, bargain: bargainBin, inverter: furnace, bell: tramBell, crier: townCrier, line: linePole, market: teaStall, signal: tramSignal, coats: coatStand, turnstile: turnstilePost, tower: clockTower, station: stationClock, adder: addingMachine, ballots: ballotBoxes, lift: liftShaft, crossroads: roadLights, post: parcelShelves, gum: gumMachine, door: hallDoor, warehouse: crates, quay: quayLight, shipbell: shipsBell, customs: customsGate, ship: steamer };
+/** A telephone box, lit once the line is quiet. */
+function phoneBox(): Thing {
+  const group = new Group(), hot = glass();
+  add(group, softBox(0.56, 0.08, 0.5, 0.015), charcoal(), 0, 0.04, 0); add(group, softBox(0.42, 1, 0.36, 0.01), hot, 0, 0.58, 0); for (const x of [-0.23, 0.23]) for (const z of [-0.2, 0.2]) add(group, softBox(0.06, 1.06, 0.06, 0.015), enamel(), x, 0.6, z);
+  for (const y of [0.14, 0.38, 0.6, 0.82, 1.08]) add(group, softBox(0.5, y === 0.14 ? 0.12 : 0.03, 0.43, 0.008), enamel(), 0, y, 0); for (const x of [-0.08, 0.08]) add(group, softBox(0.02, 0.96, 0.42, 0.005), enamel(), x, 0.6, 0);
+  add(group, softBox(0.56, 0.13, 0.5, 0.03), enamel(), 0, 1.18, 0); add(group, softBox(0.38, 0.07, 0.02, 0.006), cream(), 0, 1.18, 0.255); add(group, softBox(0.44, 0.07, 0.38, 0.03), enamel(), 0, 1.27, 0);
+  return { group, glows: true, show(p) { hot.emissiveIntensity = p * 1.3; } };
+}
+
+const MADE: Record<ChipId, () => Thing> = { lamp: streetLamp, sign: shopSign, bakery: bakeryWindow, alarm: alarmBell, tram: tramLamp, board: noticeBoard, tickets: ticketMachine, fare: fareGate, news: newsStand, library: libraryCabinet, first: waferOnStand, watch: shopClock, roof: roofLights, bargain: bargainBin, inverter: furnace, bell: tramBell, crier: townCrier, line: linePole, market: teaStall, phone: phoneBox, signal: tramSignal, coats: coatStand, turnstile: turnstilePost, tower: clockTower, station: stationClock, adder: addingMachine, ballots: ballotBoxes, lift: liftShaft, crossroads: roadLights, post: parcelShelves, gum: gumMachine, door: hallDoor, warehouse: crates, quay: quayLight, shipbell: shipsBell, customs: customsGate, ship: steamer };
 export const thingFor = (id: ChipId): Thing => MADE[id]();
 
 /** A switch for one of a chip's inputs, thrown to the right when it says 1. */

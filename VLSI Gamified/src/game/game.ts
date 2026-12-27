@@ -4,7 +4,7 @@ import { inspect, type Factory, type Inspection, type Rule } from '../chip/facto
 import { at, BLUE, draw, GREEN, JOINT, LAYER, read as squaresOf, RED, rub, topOf, YELLOW, type Spot, type Tool } from '../chip/drawing';
 import { follow, isMended, say, stepIn, type Check, type Choice, type Step as Card, type Story, type Text as Of } from './story';
 
-export type ChipId = 'lamp' | 'sign' | 'bakery' | 'alarm' | 'tram' | 'board' | 'tickets' | 'fare' | 'news' | 'library' | 'first' | 'watch' | 'roof' | 'bargain' | 'inverter' | 'bell' | 'crier' | 'line' | 'market' | 'signal' | 'coats' | 'turnstile' | 'tower' | 'station' | 'adder' | 'ballots' | 'lift' | 'crossroads' | 'post' | 'gum' | 'door' | 'warehouse' | 'quay' | 'shipbell' | 'customs' | 'ship';
+export type ChipId = 'lamp' | 'sign' | 'bakery' | 'alarm' | 'tram' | 'board' | 'tickets' | 'fare' | 'news' | 'library' | 'first' | 'watch' | 'roof' | 'bargain' | 'inverter' | 'bell' | 'crier' | 'line' | 'market' | 'phone' | 'signal' | 'coats' | 'turnstile' | 'tower' | 'station' | 'adder' | 'ballots' | 'lift' | 'crossroads' | 'post' | 'gum' | 'door' | 'warehouse' | 'quay' | 'shipbell' | 'customs' | 'ship';
 export type District = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type Action =
   | { type: 'draw'; spots: readonly Spot[]; start: boolean } | { type: 'tool'; tool: Tool } | { type: 'input'; index: number }

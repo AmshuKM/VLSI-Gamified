@@ -40,6 +40,7 @@ const PLACES: Record<ChipId, { in: District; at: [number, number, number]; size:
   bell: { in: 4, at: [-3.15, 0.06, 1.05], size: 1, label: 1.4, reach: 0.6 },
   crier: { in: 4, at: [-1.5, 0.02, 2.0], size: 0.95, label: -0.2, reach: 0.6 },
   line: { in: 4, at: [0.55, 0.02, 1.0], size: 1, label: 1.4, reach: 0.6 },
+  phone: { in: 4, at: [-0.72, 0.02, 0.88], size: 0.85, label: 2.3, reach: 0.5 },
   market: { in: 4, at: [1.6, 0.02, 1.95], size: 0.95, label: -0.22, reach: 0.65 },
   coats: { in: 5, at: [-3.15, 0.1, 1.0], size: 0.95, label: 1.4, reach: 0.6 },
   turnstile: { in: 5, at: [1.75, 0.04, 1.25], size: 0.95, label: -0.22, reach: 0.65 },
@@ -400,7 +401,7 @@ export function createCityView(calm: boolean): CityView {
   moon.shadow.bias = -0.0005;
   moon.shadow.normalBias = 0.02;
   moon.shadow.camera.near = 5;
-  const lights = (['lamp', 'sign', 'bakery', 'tram', 'board', 'library', 'roof', 'inverter', 'line', 'market', 'station', 'door', 'quay', 'ship'] as const).map(id => { const light = new PointLight('#ffb768', 0, 0, 2); light.position.copy(middle[id]).add(new Vector3(0.05, id === 'lamp' || id === 'tram' ? 0.25 : -0.1, 0.45)); return { id, light }; });
+  const lights = (['lamp', 'sign', 'bakery', 'tram', 'board', 'library', 'roof', 'inverter', 'line', 'market', 'phone', 'station', 'door', 'quay', 'ship'] as const).map(id => { const light = new PointLight('#ffb768', 0, 0, 2); light.position.copy(middle[id]).add(new Vector3(0.05, id === 'lamp' || id === 'tram' ? 0.25 : -0.1, 0.45)); return { id, light }; });
   scene.add(sky, fill, moon, moon.target, ...lights.map(l => l.light));
 
   const beacon = glowSprite(); // draws the eye to the suggested next thing

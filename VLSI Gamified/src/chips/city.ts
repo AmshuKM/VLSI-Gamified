@@ -26,6 +26,7 @@ import { library } from './library';
 import { line } from './line';
 import { market } from './market';
 import { news } from './news';
+import { phone } from './phone';
 import { roof } from './roof';
 import { sign } from './sign';
 import { signal } from './signal';
@@ -45,7 +46,7 @@ export const isClock = (c: AnyChip): c is ClockJob => 'bench' in c && c.bench ==
 export const isCode = (c: AnyChip): c is CodeJob => 'bench' in c && c.bench === 'code';
 export const isDock = (c: AnyChip): c is DockJob => 'bench' in c && c.bench === 'dock';
 export const isTrial = (c: AnyChip): c is TrialJob => 'bench' in c && c.bench === 'trial';
-export const CHIPS: AnyChip[] = [lamp, sign, bakery, alarm, tram, board, tickets, fare, news, library, first, watch, roof, bargain, inverter, bell, crier, line, market, signal, coats, turnstile, tower, station, adder, ballots, lift, crossroads, post, gum, door, warehouse, quay, shipbell, customs, ship];
+export const CHIPS: AnyChip[] = [lamp, sign, bakery, alarm, tram, board, tickets, fare, news, library, first, watch, roof, bargain, inverter, bell, crier, line, market, phone, signal, coats, turnstile, tower, station, adder, ballots, lift, crossroads, post, gum, door, warehouse, quay, shipbell, customs, ship];
 /** Whether stored text could be this chip's drawing, or whatever it has instead. */
 export const fitsChip = (c: AnyChip, text: string) => (isJob(c) ? fitsJob(c, text) : isPower(c) ? fitsPlan(c, text) : isClock(c) ? fitsTurn(c, text) : isCode(c) ? fitsPage(c, text) : isDock(c) ? fitsDock(c, text) : isTrial(c) ? fitsTrial(c, text) : fits(c, text));
 export const chipsIn = (district: District) => CHIPS.filter(c => c.district === district);

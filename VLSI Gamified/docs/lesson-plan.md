@@ -6,7 +6,7 @@ Status: written 27 December 2026. The owner asked for the plan first and the bui
 
 **Where they end up.** They can say how a chip works from a single switch to a finished design, find out why one is misbehaving, and take a small design of their own through every check to something that could really be made.
 
-**Shape.** 7 districts, 28 broken chips, one broken test, and 7 commissions. A commission is a design brief with no single right answer.
+**Shape.** 7 districts, 29 broken chips, one broken test, and 7 commissions. A commission is a design brief with no single right answer.
 
 **The place.** A model city where everything has gone quiet. Seen from above, a chip looks like a city: strips for streets, blocks for buildings, power stations at the edge. So each lesson is about a building whose chip was drawn wrong. Mend it, and that part of the city lights up.
 
@@ -32,7 +32,7 @@ A chip is made of different things at different heights, so the learner's tools 
 | **Clock** | Pieces in a row, keeping to a beat, with a chart of what happens when | The pieces, where the flip-flops go, and the beat | District 5 |
 | **Verilog** | A block with inputs, outputs and a clock | The code | District 6 |
 | **Test** | Six machines, five of them broken | What goes in on each beat, and what should come out | 6.5 |
-| **Whole chip** | Blocks, power, timing or tests, one at a time | Where the blocks go, wide straps, the beat and the delay, and which tests to run | District 7 |
+| **Whole chip** | Blocks, power, timing or tests, one at a time | Where the blocks go, wide straps, the beat and the delay, and which tests to run | District 7, and the order of wires in 4.5 |
 
 The four colours aren't decoration. They're the usual ones in textbook drawings of chips, so what's learned here can be read elsewhere.
 
@@ -141,6 +141,7 @@ The four colours aren't decoration. They're the usual ones in textbook drawings 
 | 4.2 | Town crier | One small gate shouting to hundreds of listeners | Load, growing step by step, the effort of a path | 4.1 |
 | 4.3 | Cross-town line | Twice as long takes four times the time | Wire delay, repeaters | 4.1, 4.2 |
 | 4.4 | Night market | Flattens its battery by midnight | Energy per change, voltage, leakage, switching things off | 3.4, 4.1 |
+| 4.5 | Telephone | It clicks when nobody's calling | Wires that disturb each other | 4.3 |
 
 **Commission:** a tram signal that meets a time limit on an energy allowance.
 
@@ -151,6 +152,8 @@ The four colours aren't decoration. They're the usual ones in textbook drawings 
 **4.3 Cross-town line.** *Afterwards they can* say when a wire, not a gate, sets the speed. *Fault:* one long unbroken wire. *What if* there's a repeater on every corner? As slow as with none. *Real names:* Elmore delay, sheet resistance, repeater.
 
 **4.4 Night market.** *Afterwards they can* say where a chip's power goes and pick what to cut. *Fault:* stalls that are shut still have their clocks running. *What if* the voltage is halved? A quarter of the energy for each change, and much slower. *Real names:* dynamic power, activity factor, clock gating, leakage, power gating, voltage scaling.
+
+**4.5 Telephone.** *Afterwards they can* say why a wire that isn't joined to anything can still hear its neighbour, and what to put between them. *Fault:* a quiet wire lies between two that change. *What if* the empty track and the one to ground change places? Distance makes it weaker, and ground stops it. *Real names:* crosstalk, aggressor and victim, shielding, spacing.
 
 ---
 
@@ -288,7 +291,7 @@ No teacher or working chip designer has reviewed this plan yet, and no beginner 
 
 **The Foundry is built** as well, with its four jobs and its commission ([design](superpowers/specs/2026-12-27-foundry-design.md)). Its bench is a recipe of steps, run on a slice through a wafer. Two things moved from this plan: the mask that slips is now what's wrong with the watchmaker's switch from the start, and no longer a "what if?", and chips that differ from one another are left for district 7, which tries a design hot and cold.
 
-**The Power House is built** too, with its four jobs and its commission ([design](superpowers/specs/2026-12-27-power-house-design.md)). Its bench is a line of gates with sizes and lengths, and it shows how long a change takes to get along it. Crosstalk and shielding are left for later, because nothing runs side by side here.
+**The Power House is built** too, with its four jobs and its commission ([design](superpowers/specs/2026-12-27-power-house-design.md)). Its bench is a line of gates with sizes and lengths, and it shows how long a change takes to get along it. Crosstalk and shielding were left out at first, and added later as a fifth job ([design](superpowers/specs/2026-12-27-neighbours-design.md)).
 
 **The Clock Tower is built** as well, with its four jobs and its commission ([design](superpowers/specs/2026-12-27-clock-tower-design.md)). Its bench has a chart of what happens when, as engineers use. Skew and hold time are named there, but mending them waits for district 7's clock trees.
 

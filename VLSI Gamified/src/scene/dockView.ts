@@ -5,7 +5,7 @@ import { matModel } from '../../../src/scene/models';
 import { add, ball, brass, copper, rod, softBox, steel } from '../../../src/scene/paint';
 import { shift, WHOLE, type Zoom } from '../../../src/scene/zoom';
 import { LIMITS, patternsOf, type Dock } from '../dock/dock';
-import { BLOCKS, clockIt, FAULTS, light, missed, NEEDS, place, ROOM, SIDE, spotOf } from '../dock/sims';
+import { beside, BLOCKS, clockIt, FAULTS, light, missed, NEEDS, place, ROOM, SIDE, spotOf, WIRES_BY } from '../dock/sims';
 import type { ChipId } from '../game/game';
 import { sign } from './codeView';
 import { charcoal, cream, enamel, teal, thingFor, type Thing } from './models';
@@ -56,6 +56,18 @@ export function createDockView(calm: boolean): DockView {
         for (const [tick, dz] of [[g.beat!, 0], [NEEDS, 0.26]] as const) add(drawn, softBox(0.03, 0.3, 0.22, 0.008), brass, START + tick * TICK, 0.18, z + dz);
       });
       label(`${g.beat}`, START + g.beat! * TICK, 0.52, Z - 0.95, 0.3);
+    },
+    tracks(g) {
+      const all = beside(g.tracks!), wide = 0.46, from = X - 3.5 * wide;
+      add(drawn, softBox(8 * wide + 0.14, 0.06, 2.5, 0.03), charcoal(), X, 0.06, Z);
+      g.tracks!.forEach((w, i) => {
+        const x = from + i * wide, up = g.at === i ? 0.22 : 0, { name, way } = WIRES_BY[w]!, { hears, ticks } = all[i]!, bad = hears > LIMITS.hears || ticks > LIMITS.alone;
+        const o = add(drawn, softBox(w === 7 ? 0.36 : 0.2, w === 7 ? 0.02 : 0.16, 2.1, 0.02), w === 7 ? steel : w === 6 ? brass : bad ? enamel() : way ? copper : cream(), x, 0.17 + up, Z - 0.1);
+        o.castShadow = true; targets.push({ at: i, o }); if (w === 7) o.scale.x = 0.12;
+        label(name, x, 0.1 + up, Z + 1.1, 0.43, true, true);
+        if (way) label(way > 0 ? '▲' : '▼', x, 0.262 + up, Z + 0.62, 0.17, false, true);
+        if (hears || ticks) label(hears ? `${Math.round(hears * 100)}%` : String(ticks), x, 0.4 + up, Z - 0.75, 0.32);
+      });
     },
     tests(g) {
       const left = new Set(missed(patternsOf(g.tests!)).map(f => f.says));

@@ -48,3 +48,22 @@ function out(pattern: number, stuck?: { wire: number; to: number }): number {
 }
 /** The faults that none of these patterns shows up. */
 export const missed = (patterns: number[]) => FAULTS.filter(f => patterns.every(p => out(p) === out(p, f)));
+
+// ---- neighbours: eight tracks side by side. A wire that changes drags at the wires beside it
+/** way: which way it changes on the beat. 0 means that it should be holding still. */
+export const WIRES_BY = [{ name: 'Phone', way: 0 }, { name: 'Bank', way: 0 }, { name: 'Clock', way: 1 }, { name: 'Trams', way: 1 }, { name: 'Doors', way: -1 }, { name: 'Lamps', way: -1 }, { name: 'Ground', way: 0 }, { name: 'Empty', way: 0 }] as const;
+const GROUND = 6, EMPTY = 7, HEARS = [0.3, 0.1, 0.05], DRAGS = [5, 2, 1], HELPS = [3, 1, 0], ALONE = 10; // by how many empty tracks are in between
+export interface Beside { hears: number; ticks: number }
+/** The order says which wire is in each track. For each track: how much of a neighbour's change a still wire hears, and how long a changing one takes. */
+export const beside = (order: number[]): Beside[] => order.map((wire, at) => {
+  const { way } = WIRES_BY[wire]!, moves = wire < GROUND && way !== 0;
+  let hears = 0, ticks = moves ? ALONE : 0;
+  for (const step of [-1, 1]) {
+    let far = at + step, gaps = 0;
+    while (order[far] === EMPTY) { far += step; gaps++; }
+    const next = order[far];
+    if (next === undefined || gaps > 2 || wire >= GROUND || !WIRES_BY[next]!.way) continue; // the edge, a wire to ground, or one that holds still
+    if (!moves) hears += HEARS[gaps]!; else ticks += WIRES_BY[next]!.way === way ? -HELPS[gaps]! : DRAGS[gaps]!;
+  }
+  return { hears, ticks };
+});
