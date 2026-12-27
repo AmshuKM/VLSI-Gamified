@@ -232,7 +232,7 @@ The four colours aren't decoration. They're the usual ones in textbook drawings 
 | 6 | Just the complaint and the bench | Code, waveforms, tests |
 | 7 | Just the brief | The whole chip, every corner, the sign-off list |
 
-**Fixed things break again.** Later on, an earlier chip returns with a different fault, as in the lighthouse. That's how learners revise.
+**Fixed things break again.** Later on, an earlier chip returns with a different fault, as in the lighthouse. That's how learners revise. Ten of them do.
 
 **Maths stays light.** Counting and comparing are enough for districts 1 to 3. From district 4 there's multiplying, and anything that curves is shown as a graph.
 
@@ -291,6 +291,8 @@ No teacher or working chip designer has reviewed this plan yet, and no beginner 
 **The Town Hall is built** too, with its four jobs and its commission ([design](superpowers/specs/2026-12-27-town-hall-design.md)). It has an editor, and a small Verilog written for this game. Learners read tests there and don't yet write their own.
 
 **The Harbour is built** too, with its four jobs and the last commission ([design](superpowers/specs/2026-12-27-harbour-design.md)). It has a bench of its own, and not the drawing bench or the netlist that this plan first had in mind. Clock trees to build and scan chains to load are only named, and useful skew is left out.
+
+**Fixed things break again** too ([design](superpowers/specs/2026-12-27-returning-faults-design.md)). Ten chips come back with a different fault, one at a time, each just before something that needs the same idea.
 
 **So all seven districts are built.** Nobody new to chips has played it through yet, and nobody who teaches or designs them has checked it. That's what it needs next.
 

@@ -76,7 +76,7 @@ test("all five, and the city runs the learner's own drawings", () => {
   for (const [mend, heading] of [[mendLamp, 'That mended it. How did you know?'], [mendSign, 'That mended it. How did you know?'], [mendBakery, 'That mended it. How did you know?'], [mendAlarm, 'That mended it. How did you know?'], [makeTram, 'Somebody is waiting']] as const) {
     mend(); expect(title()).toBe(heading); hit('Back to the city');
   }
-  expect(title()).toBe('Lantern Street is awake'); expect(find('Go to the Drawing Office')).toBeDefined(); expect(city).toMatchObject({ next: null, power: { lamp: 1, sign: 1, bakery: 1, alarm: 0, tram: 0 } });
+  expect(title()).toBe('Lantern Street is awake'); expect(find('Go to the Drawing Office')).toBeDefined(); hit('See the street lamp', 'Put mine back'); expect(city).toMatchObject({ next: null, power: { lamp: 1, sign: 1, bakery: 1, alarm: 0, tram: 0 } });
   heard = []; hit('Night alarm', 'Open the back door'); expect(city.power.alarm).toBe(1); expect(heard).toContain('bell'); expect(focused()).toBe('Shut the back door');
   hit('Shut the back door'); expect(city.power.alarm).toBe(0);
   hit('Tram stop lamp', 'Press a button'); expect(city.power.tram).toBe(1);
@@ -154,6 +154,16 @@ test('the last list: four checks, one on show at a time, and blocks that change 
   const first = $('plans').children[0]!.textContent; app.down(0, 0); expect($('told').textContent).toContain(`${first} is in hand`); app.up(); app.down(1, 0); expect($('plans').children[1]!.textContent).toBe(first); app.up(); expect(app.over(0, 0)).toBe(true); expect(app.over(0, 9)).toBe(false);
   hit('Back to the city'); [...document.querySelectorAll('button')].find(b => /^Ship(,|$)/.test(nameOf(b)))!.click(); hit('Design it'); expect($('berths').hidden).toBe(false); hit('Power: fails', 'Row 1'); expect($('plans').children[0]!.getAttribute('aria-pressed')).toBe('true'); hit('Timing: fails'); expect(focused()).toBe('Timing: fails'); expect($('sums').hidden).toBe(false);
   for (const name of ['Slower beat', 'Slower beat', 'Slower beat', 'Slower beat', 'More delay', 'More delay']) hit(name); expect(focused()).toBe('More delay'); expect(find('Timing: passes')).toBeTruthy(); expect($('found').textContent).toContain('A beat is 16 ticks');
+});
+test('a mended chip comes back with a new fault, and can be mended or put back', () => {
+  mendLamp(); hit('Back to the city'); mendAlarm(); hit('Back to the city'); const saved = () => parse(stored) as Save, mine = saved().chips.lamp!;
+  expect($('body').textContent).toContain('the street lamp has gone wrong again'); expect(city.power.lamp).toBe(0); expect(city.awake).toContain('lamp'); hit('Drawing Office', 'See the street lamp'); expect(city.district).toBe(1); expect(title()).toBe('The street lamp has gone wrong again'); expect(focused()).toBe('The street lamp has gone wrong again'); expect(find('Street lamp, mended, but it has gone wrong again')!.classList.contains('again')).toBe(true);
+  hit('Open it'); expect(title()).toBe('What have they changed?'); drag('Draw yellow strip', [3, 2], [7, 2]); expect(title()).toBe('Not quite'); hit('Back to the city'); expect(city.power.lamp).toBe(0); load(); hit('Street lamp', 'Open it'); expect(title()).toBe('Not quite'); drag('Draw yellow strip', [3, 3], [7, 3]); expect(title()).toBe('The street lamp works again'); expect(heard).toContain('lit');
+  hit('Back to the city'); expect(city.power.lamp).toBe(1); expect($('body').textContent).not.toContain('apprentice'); expect(saved().chips.lamp!.drawing).toBe(mine.drawing); hit('Street lamp', "Open the apprentice's version", 'Break it again', 'Back to the city'); expect(city.power.lamp).toBe(1); // looking doesn't break it again
+});
+test('putting it back takes one press, and loses nothing', () => {
+  mendLamp(); hit('Back to the city'); mendAlarm(); hit('Back to the city', 'See the street lamp'); const mine = (parse(stored) as Save).chips.lamp!; hit('Put mine back'); expect(title()).toBe('The street lamp works'); expect(city.power.lamp).toBe(1); expect((parse(stored) as Save).chips.lamp).toEqual(mine);
+  hit('Open it again'); expect(mat.drawing).toBe(mine.drawing); expect(title()).not.toBe('What have they changed?');
 });
 test('one bench of cards never leaves its words on the other', () => {
   hit('Foundry', 'First wafer', 'Open it'); const says = $('caption').textContent, slice = $('slice-says').textContent; hit('Back to the city', 'Power House', 'Tram bell', 'Open it'); expect($('caption').textContent).not.toBe(says);

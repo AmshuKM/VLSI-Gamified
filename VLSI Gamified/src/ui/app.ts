@@ -5,7 +5,7 @@ import { pinched, WHOLE } from '../../../src/scene/zoom';
 import type { Store } from '../../../src/save/store';
 import { circuitOf, settle, valueOf } from '../chip/circuit';
 import type { Spot } from '../chip/drawing';
-import { chip, chipsIn, cityCard, isAwake, isClock, isCode, isDock, isJob, isPower, startsIn, suggested, type AnyChip, type CityCard } from '../chips/city';
+import { chip, chipsIn, cityCard, isAwake, isClock, isCode, isDock, isJob, isPower, startsIn, suggested, waiting, type AnyChip, type CityCard } from '../chips/city';
 import { describe, isMended, outputOf, play, resume, start, sizeFor, type Action, type ChipId, type District, type Game, type GameEvent } from '../game/game';
 import { emptySave, merge, pack, type Save } from '../save/record';
 import type { CityView } from '../scene/cityView';
@@ -14,6 +14,7 @@ import type { BenchView } from '../scene/bench';
 import { playRun, resumeRun, startRun, type Run, type RunAction } from '../wafer/job';
 import { playPlan, resumePlan, startPlan, type Plan, type PlanAction } from '../power/plan';
 import { playTurn, resumeTurn, startTurn, type Turn, type TurnAction } from '../clock/turn';
+import { keptAs, RETURNS, returned, untouched } from '../chips/again';
 import { playPage, resumePage, startPage, type Page, type PageAction } from '../code/page';
 import { playDock, resumeDock, startDock, type Dock, type DockAction } from '../dock/dock';
 import { createPage } from './page';
@@ -74,6 +75,7 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
   const stored = store.load();
   let save: Save = stored === 'newer' ? emptySave : stored;
   let open: Open | null = null; // what's on the mat, or null in the city
+  let openAs = ''; // what that's saved as, which isn't its own name if the apprentice has been at it
   let district = startsIn(save), zoom = WHOLE; // which part of the city is showing, and how close the mat is
   let picked: ChipId | null = null, said: string | null = null, warning = '', warned = false;
   let finger: Point | null = null; // where the pointer was a moment ago, while it's down
@@ -83,10 +85,13 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
 
   /** Stores the record, picking up anything another tab has done meanwhile. */
   function keep(next: Save) {
+    const again = waiting(next);
+    if (again && !next.chips[keptAs(again)]) next = { ...next, chips: { ...next.chips, [keptAs(again)]: untouched(RETURNS.find(r => r.id === again)!, now()) } }; // so that no other can take its turn
     const result = store.write(next);
     save = result === 'failed' ? next : result;
     if (open && save.run !== next.run) { // what's on this mat belongs to a city that has been cleared
-      open = begin(open.chip);
+      openAs = open.chip.id;
+      open = begin(chip(open.chip.id));
       said = STARTED_OVER;
     }
     if (result === 'failed' && !warned) { warned = true; warning = WONT_SAVE; }
@@ -103,7 +108,9 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
     said = null;
     if (game.drawing !== was.drawing || game.stepId !== was.stepId || game.did.size !== was.did.size) {
       warning = '';
-      keep({ ...save, chips: { ...save.chips, [id]: pack(game, now(), save.chips[id]) } });
+      const chips = { ...save.chips, [openAs]: pack(game, now(), save.chips[openAs]) }, own = save.chips[id];
+      if (openAs !== id && own && isMended(game)) chips[id] = { ...own, mended: game.drawing, changed: Math.max(now(), own.changed + 1) }; // the city runs whatever worked last
+      keep({ ...save, chips });
     }
     if (game.event) sound.play(game.event);
     if (id === 'alarm' && game !== was && isGame(game) && isGame(was) && valueOf(outputOf(game)) === 1 && valueOf(outputOf(was)) !== 1) sound.play('bell');
@@ -127,10 +134,11 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
     if (at.x < seen.x || at.x > seen.x + seen.width || at.y < seen.y || at.y > seen.y + seen.height) setZoom(pinched(zoom, seen, at, middle(seen), 1));
   }
 
-  function enter(id: ChipId) {
+  /** Puts a chip on the mat: the learner's own, or as the apprentice left it. */
+  function enter(id: ChipId, as: string = id) {
     refresh();
-    const was = save.chips[id];
-    open = begin(chip(id), was);
+    openAs = as;
+    open = begin(as === id ? chip(id) : returned(chip(id)), save.chips[as]);
     move('mat', id);
   }
   function leave() {
@@ -165,6 +173,21 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
     }
     const id = to as ChipId;
     if (what === 'open') return enter(id);
+    if (what === 'open again') return enter(id, keptAs(id));
+    if (what === 'see') {
+      district = chip(id).district;
+      sound.play('press');
+      pick(id);
+      return panel.focus();
+    }
+    if (what === 'put back') {
+      refresh();
+      const mended = save.chips[id]?.mended, theirs = save.chips[keptAs(id)] ?? untouched(RETURNS.find(r => r.id === id)!, now());
+      if (mended !== undefined) keep({ ...save, chips: { ...save.chips, [keptAs(id)]: { ...theirs, mended, changed: Math.max(now(), theirs.changed + 1) } } });
+      sound.play('lit');
+      show();
+      return panel.focus();
+    }
     if (!visiting.delete(id)) visiting.add(id);
     sound.play('press');
     if (id === 'alarm' && worked(id)! > 0) sound.play('bell');
@@ -187,12 +210,12 @@ export function createApp(stage: CityStage, sound: { on: boolean; play(e: SoundN
 
   /** How brightly the learner's own drawing works its thing in the city, or undefined if it's still broken. */
   function worked(id: ChipId): number | undefined {
-    const mended = save.chips[id]?.mended, it = chip(id);
+    const mended = save.chips[id]?.mended, it = chip(id), again = waiting(save) === id;
     if (mended === undefined) return undefined;
-    if (isJob(it) || isPower(it) || isClock(it) || isCode(it) || isDock(it)) return 1;
+    if (isJob(it) || isPower(it) || isClock(it) || isCode(it) || isDock(it)) return again ? 0 : 1;
     const { pads, usually, visit } = it;
-    const circuit = circuitOf(mended, pads);
-    return brightness(outputOf({ circuit, now: settle(circuit, visiting.has(id) ? visit.inputs : usually) }));
+    const circuit = circuitOf(again ? RETURNS.find(r => r.id === id)!.drawing : mended, pads), before = settle(circuit, usually);
+    return brightness(outputOf({ circuit, now: visiting.has(id) ? settle(circuit, visit.inputs, before) : before })); // a wire that nothing pulls keeps what it had
   }
 
   const panel = createPanel({ send, leave, does, startOver, setSound, zoom(times) { const free = panel.free(); setZoom(times ? pinched(zoom, free, middle(free), middle(free), times) : WHOLE); } }), tray = createTray(send), recipe = createRecipe(send), plan = createPlan(send), turn = createTurn(send), page = createPage(send), pier = createPier(send), told = document.getElementById('told')!;

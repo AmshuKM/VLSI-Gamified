@@ -8,7 +8,7 @@ export interface SavedChip {
   mended?: string; // the latest drawing that worked, which the city runs. Nothing takes it away
   drawing: string; did: string[]; step: string; // the drawing is a recipe, for a chip that has one
 }
-export interface Save { version: 1; run: number; sound: boolean; chips: Record<string, SavedChip> } // run: when "Start over" was last pressed
+export interface Save { version: 1; run: number; sound: boolean; chips: Record<string, SavedChip> } // run: when "Start over" was last pressed. A chip that has come back is kept beside the first, as "lamp again"
 
 export const emptySave: Save = { version: 1, run: 0, sound: true, chips: {} };
 const LONGEST = 5000; // characters in a drawing
@@ -49,7 +49,7 @@ const isWord = (x: unknown): x is string => typeof x === 'string' && x.length > 
 
 function readChip(id: string, raw: unknown): SavedChip | null {
   if (!isRecord(raw)) return null;
-  const { changed, mended, drawing, did, step } = raw, chip = CHIPS.find(c => c.id === id);
+  const { changed, mended, drawing, did, step } = raw, chip = CHIPS.find(c => c.id === id.replace(/ again$/, ''));
   // one that this version doesn't know may be from a newer one, so it's kept as long as it makes sense
   const isDrawing = (x: unknown): x is string => typeof x === 'string' && x.length <= LONGEST && (chip ? fitsChip(chip, x) : read(x) !== null);
   if (!isTime(changed) || !isDrawing(drawing) || !isWord(step) || !Array.isArray(did) || !did.every(isWord)) return null;

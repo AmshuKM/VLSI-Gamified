@@ -14,6 +14,8 @@ The course has seven districts, from a single switch to sending a finished chip 
 
 Buttons at the top go from one district to another, and nothing is locked.
 
+Ten of the chips come back later with a new fault, one at a time, just before a job that needs the same idea. One press puts your own work back.
+
 ## Run it
 
 It shares one install with the living house, so run these in the folder above this one. You need Node.js 22 or newer.
@@ -33,7 +35,7 @@ npm run build    # make the finished files in VLSI Gamified/dist/
 - `src/clock` is the Clock Tower's. `sims.ts` holds four small simulators: a bit that fades, a row of doors, a line of work between flip-flops, and a signal from another clock. `turn.ts` holds a job that's being worked on.
 - `src/code` is the Town Hall's. `verilog.ts` reads and runs a small part of Verilog, and `page.ts` holds a job that's being worked on.
 - `src/dock` is the Harbour's. `sims.ts` holds four small simulators, one for each check, and `dock.ts` holds a job that's being worked on.
-- `src/chips` describes each chip as data: its drawing, its pads, what it ought to do, and its story. `city.ts` lists them, and says what the card in the city shows.
+- `src/chips` describes each chip as data: its drawing, its pads, what it ought to do, and its story. `city.ts` lists them, and says what the card in the city shows. `again.ts` has the ones that come back.
 - `src/game` holds a chip that's being drawn on. `story.ts` in it moves every story on, whichever bench it's at. `src/save` keeps progress in the browser.
 - `src/scene` draws the city and the mat in 3D. `src/ui` is the card, the tools, the recipe, the labels and drawing by keyboard.
 - The stage, paint, card styling, storage and sound come from the living house, in `../src`.
@@ -68,4 +70,5 @@ In a drawing, `g`, `y`, `r` and `b` are the four colours. A capital has blue on 
 - [Clock Tower design](docs/superpowers/specs/2026-12-27-clock-tower-design.md)
 - [Town Hall design](docs/superpowers/specs/2026-12-27-town-hall-design.md)
 - [Harbour design](docs/superpowers/specs/2026-12-27-harbour-design.md)
+- [Returning faults design](docs/superpowers/specs/2026-12-27-returning-faults-design.md)
 - [Lantern Street build plan](docs/superpowers/plans/2026-12-27-lantern-street.md)

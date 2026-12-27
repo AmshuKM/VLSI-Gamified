@@ -7,6 +7,7 @@ import { fitsDock, type DockJob } from '../dock/dock';
 import { fitsPlan, type PowerJob } from '../power/plan';
 import { fitsJob, type Job } from '../wafer/job';
 import { adder } from './adder';
+import { keptAs, RETURNS } from './again';
 import { alarm } from './alarm';
 import { bakery } from './bakery';
 import { bargain } from './bargain';
@@ -48,6 +49,11 @@ export const chipsIn = (district: District) => CHIPS.filter(c => c.district === 
 export const chip = (id: ChipId): AnyChip => CHIPS.find(c => c.id === id)!;
 
 export const isAwake = (save: Save, id: ChipId) => save.chips[id]?.mended !== undefined;
+/** The one that the apprentice has been at, if there is one. It stays the one until it's been mended or put back, whatever else is mended meanwhile. */
+export function waiting(save: Save): ChipId | null {
+  const due = RETURNS.filter(r => isAwake(save, r.id) && isAwake(save, r.after) && save.chips[keptAs(r.id)]?.mended === undefined);
+  return (due.find(r => save.chips[keptAs(r.id)]) ?? due[0])?.id ?? null;
+}
 /** The first thing in this district that still needs doing. */
 export const suggested = (save: Save, district: District): ChipId | null => chipsIn(district).find(c => !isAwake(save, c.id))?.id ?? null;
 
@@ -102,25 +108,28 @@ export function startsIn(save: Save): District {
   return last && suggested(save, last.district) ? last.district : DISTRICTS.find(d => suggested(save, d.id))?.id ?? last?.district ?? 1;
 }
 
-export interface CityCard { title: string; body: string; note?: string; buttons: { label: string; does: 'open' | 'visit' | 'go'; to: ChipId | District }[] }
+export interface CityCard { title: string; body: string; note?: string; buttons: { label: string; does: 'open' | 'visit' | 'go' | 'see' | 'open again' | 'put back'; to: ChipId | District }[] }
 const COUNTED = ['', '', 'Two', 'Three', 'Four'];
 
 export function cityCard(save: Save, district: District, picked: ChipId | null, visiting: ReadonlySet<ChipId>): CityCard {
   const next = suggested(save, district), awake = chipsIn(district).filter(c => isAwake(save, c.id)).length, here = districtOf(district);
+  const again = waiting(save), visit = again ? ` The new apprentice has been round, too, and the ${chip(again).name} has gone wrong again.` : '', see: CityCard['buttons'] = again ? [{ label: `See the ${chip(again).name}`, does: 'see', to: again }] : [];
   if (!picked) {
     if (!next) {
       const on = DISTRICTS.find(d => suggested(save, d.id));
-      return { title: `${here.name} is awake`, body: `${here.awake} ${on ? '' : "That was the last dark window. The whole city is awake, and every chip in it is yours."}`.trim(), buttons: on ? [{ label: `Go to ${on.name.replace('The', 'the')}`, does: 'go', to: on.id }] : [] };
+      return { title: `${here.name} is awake`, body: `${here.awake} ${on ? '' : "That was the last dark window. The whole city is awake, and every chip in it is yours."}`.trim() + visit, buttons: [...(on ? [{ label: `Go to ${on.name.replace('The', 'the')}`, does: 'go' as const, to: on.id }] : []), ...see] };
     }
-    const { name } = chip(next), design = isDesign(chip(next)), buttons: CityCard['buttons'] = [{ label: `${design ? 'Design' : 'Open'} the ${name}`, does: 'open', to: next }];
-    if (!awake) return { title: here.silent[0], body: here.silent[1], buttons };
-    return { title: here.count[+(awake > 1)]!.replace('#', COUNTED[awake]!), body: design ? `One thing is still missing: ${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}. This one is yours to design.` : `Next, the ${name}.`, buttons };
+    const { name } = chip(next), design = isDesign(chip(next)), buttons: CityCard['buttons'] = [{ label: `${design ? 'Design' : 'Open'} the ${name}`, does: 'open', to: next }, ...see];
+    if (!awake) return { title: here.silent[0], body: here.silent[1] + visit, buttons };
+    return { title: here.count[+(awake > 1)]!.replace('#', COUNTED[awake]!), body: design ? `One thing is still missing: ${/^[aeiou]/.test(name) ? 'an' : 'a'} ${name}. This one is yours to design.${visit}` : `Next, the ${name}.${visit}`, buttons };
   }
   const it = chip(picked), { id, name, note } = it, design = isDesign(it);
+  if (id === again) return { title: `The ${name} has gone wrong again`, note: RETURNS.find(r => r.id === id)!.note, body: "What worked yesterday doesn't break by itself. Something has been changed.", buttons: [{ label: 'Open it', does: 'open again', to: id }, { label: 'Put mine back', does: 'put back', to: id }] };
   if (isAwake(save, id)) {
+    const settled: CityCard['buttons'] = save.chips[keptAs(id)] ? [{ label: "Open the apprentice's version", does: 'open again', to: id }] : [];
     return {
       title: `The ${name} works`, body: isJob(it) ? "It's made by your recipe." : isPower(it) || isClock(it) ? "It's running just as you set it up." : isCode(it) ? "It's running your code." : "It's running your drawing.",
-      buttons: 'bench' in it ? [{ label: 'Open it again', does: 'open', to: id }] : [{ label: visiting.has(id) ? it.visit.undoes : it.visit.does, does: 'visit', to: id }, { label: 'Open it again', does: 'open', to: id }],
+      buttons: 'bench' in it ? [{ label: 'Open it again', does: 'open', to: id }, ...settled] : [{ label: visiting.has(id) ? it.visit.undoes : it.visit.does, does: 'visit', to: id }, { label: 'Open it again', does: 'open', to: id }, ...settled],
     };
   }
   const first = next && CHIPS.indexOf(chip(next)) < CHIPS.indexOf(chip(id)) ? chip(next) : null;

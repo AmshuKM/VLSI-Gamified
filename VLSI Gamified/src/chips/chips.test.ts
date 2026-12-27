@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { tryAll } from '../chip/circuit';
 import type { Spot, Tool } from '../chip/drawing';
 import { fits, outputOf, play, resume, say, start, stepOf, type Action, type Chip, type ChipId, type Game } from '../game/game';
+import { RETURNS } from './again';
 import { alarm, nor } from './alarm';
 import { weakThenGood } from './bakery';
 import { chip, CHIPS as ALL, cityCard, startsIn, suggested, type AnyChip } from './city';
@@ -194,7 +195,7 @@ test('gates are known by name whichever way round their inputs are', () => {
 });
 
 test('the city goes from one district to the next, and locks neither', () => {
-  const mended = (ids: ChipId[]): Save => ({ ...emptySave, chips: Object.fromEntries(ids.map(id => [id, { changed: 1, mended: chip(id).drawing, drawing: chip(id).drawing, did: [], step: 'works' }])) });
+  const mended = (ids: ChipId[]): Save => ({ ...emptySave, chips: Object.fromEntries([...ids, ...RETURNS.map(r => r.id)].map((id, i) => [i < ids.length ? id : `${id} again`, { changed: 1, mended: chip(id).drawing, drawing: chip(id).drawing, did: [], step: 'works' }])) });
   const street: ChipId[] = ['lamp', 'sign', 'bakery', 'alarm', 'tram'], office: ChipId[] = ['board', 'tickets', 'fare', 'news', 'library'];
   expect([startsIn(emptySave), startsIn(mended(street)), startsIn(mended(['fare']))]).toEqual([1, 2, 2]); // the last has been working at the office, with the street still to do
   expect(startsIn(mended(office))).toBe(1);

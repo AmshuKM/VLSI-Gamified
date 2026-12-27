@@ -2,7 +2,7 @@
 import { button } from '../../../src/ui/panel';
 import { isWeak, valueOf } from '../chip/circuit';
 import type { Spot } from '../chip/drawing';
-import { CHIPS, isAwake } from '../chips/city';
+import { CHIPS, isAwake, waiting } from '../chips/city';
 import { isDesign, outputOf, sizeFor, type ChipId, type District, type Game } from '../game/game';
 import type { Save } from '../save/record';
 import type { CityStage } from './app';
@@ -92,11 +92,13 @@ export function createThings(stage: CityStage, pick: (id: ChipId) => void) {
   stage.onFrame(() => { if (!layer.hidden) for (const { id, main } of tags) if (!main.hidden) setPlace(main, stage.room.where(id)); });
   return {
     show(save: Save, here: District, next: ChipId | null, picked: ChipId | null) {
+      const again = waiting(save);
       for (const { id, district, main, design } of tags) {
         main.hidden = district !== here;
-        main.setAttribute('aria-label', `${main.textContent}, ${isAwake(save, id) ? 'working' : design ? 'not made yet' : 'broken'}${id === next ? ', best to do next' : ''}`);
+        main.setAttribute('aria-label', `${main.textContent}, ${id === again ? 'mended, but it has gone wrong again' : isAwake(save, id) ? 'working' : design ? 'not made yet' : 'broken'}${id === next ? ', best to do next' : ''}`);
         main.setAttribute('aria-pressed', String(id === picked));
         main.classList.toggle('next', id === next);
+        main.classList.toggle('again', id === again);
       }
     },
   };

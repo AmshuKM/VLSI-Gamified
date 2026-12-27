@@ -199,3 +199,6 @@ body:not(.at-mat) #figure { display: none; }
 @media (max-width: 820px), (max-height: 500px) { #pier { gap: 5px; padding: 0 8px; } #berths, #hoists { flex-wrap: nowrap; justify-content: safe center; width: 100%; overflow-x: auto; scrollbar-width: none; } #berths > *, #hoists > * { flex: none; } #plans { width: 100%; gap: 5px; } #plans.order { grid-template-columns: repeat(3, 1fr); } #plans.straps { grid-template-columns: repeat(5, 1fr); } #plans.tests { grid-template-columns: repeat(4, 1fr); } .tile.card.berth { font-size: 13px; padding: 4px 2px; } #found { font-size: 13px; padding: 4px 9px; } }
 @media (max-height: 500px) { #sums > :nth-child(n+7) { display: block; } .tile.card.berth { min-height: 40px; } }
 @media (forced-colors: active) { #berths [aria-pressed='true'] { outline: 3px solid; } }
+
+/* one that the apprentice has been at */
+#things .again::before { content: '!'; display: inline-block; width: 1.3em; margin: 0 6px 0 -5px; border-radius: 50%; background: #a92a18; color: #fff; font-weight: 700; text-align: center; }
