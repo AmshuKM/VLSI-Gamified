@@ -2,6 +2,8 @@
 
 A game that teaches how computer chips are designed (VLSI), from a single switch to a finished chip sent off to be made.
 
+**Play it:** https://amshukm.github.io/VLSI-Gamified/
+
 A model city is worked by chips that were drawn wrong. You open one, find out why it misbehaves, mend it, and that part of the city wakes up. Everything is worked out by a simulator, so any answer that really works counts. You don't need to know anything about electronics to start.
 
 | District | What you work on | What you learn |
@@ -16,7 +18,7 @@ A model city is worked by chips that were drawn wrong. You open one, find out wh
 
 Each district has at least four things to put right, and one of your own to design.
 
-## Play it
+## Run it yourself
 
 You need [Node.js](https://nodejs.org) 22 or newer.
 

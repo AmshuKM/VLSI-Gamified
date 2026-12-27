@@ -2,6 +2,8 @@
 
 A model city worked by chips that were drawn wrong. You learn how computer chips are designed (VLSI) by drawing on them, seeing what your drawing really does, and waking the city up.
 
+**Play it:** https://amshukm.github.io/VLSI-Gamified/
+
 The course has seven districts, from a single switch to sending a finished chip off to be made. The [lesson plan](docs/lesson-plan.md) says what each one teaches.
 
 - **Lantern Street:** a street lamp, a shop sign, a bakery window and a night alarm, each with its own fault, then a tram stop lamp that's yours to design. You draw strips of green, yellow, red and blue, and a real circuit is worked out from the drawing.
@@ -26,6 +28,8 @@ npm run city     # play it at http://localhost:5175
 npm test         # check all three games
 npm run build    # make the finished files in VLSI Gamified/dist/
 ```
+
+A push to `main` in the VLSI-Gamified repo tests the game and puts it on its website, if everything passes. `.github/workflows/city.yml` does that.
 
 ## Find your way around
 

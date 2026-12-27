@@ -1,0 +1,34 @@
+name: Publish the silent city
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: city # its own, or a run that lighthouse.yml skips could push this one out of the queue
+jobs:
+  publish:
+    if: github.event.repository.name == 'VLSI-Gamified' # the other two games' repos have workflows of their own
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc
+      - run: npm test -- --root "VLSI Gamified"
+      - run: npx vite build "VLSI Gamified"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: VLSI Gamified/dist
+      - id: deployment
+        uses: actions/deploy-pages@v5
